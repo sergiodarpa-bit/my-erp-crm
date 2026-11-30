@@ -108,6 +108,42 @@ class TestAbbonamenti(NegozioIvaCommon, AccountPaymentCommon, SaleCommon):
         self._rinnova_oggi()
         self.assertFalse(abbonamento.ordine_in_corso_id)
 
+    def test_un_addebito_che_cade_non_ferma_gli_altri(self):
+        """Il giro ha sempre lo stesso ordine: se l'addebito del primo abbonamento solleva un
+        errore (fornitore archiviato, rete), quelli dopo si rinnovano lo stesso, e il primo
+        resta con la sua transazione in bozza, da riprovare identica."""
+        primo = self._primo_acquisto()[0].abbonamento_attivato_ids
+        self.reference = "Secondo acquisto di prova"  # i riferimenti delle transazioni sono unici
+        secondo = self._primo_acquisto()[0].abbonamento_attivato_ids
+        (primo | secondo).write({"data_inizio": self.oggi - relativedelta(months=1)})
+        Transazione = type(self.env["payment.transaction"])
+        addebitati = []
+
+        def addebita(tx):
+            abbonamento = tx.sale_order_ids.abbonamento_id
+            if abbonamento == secondo:  # il giro parte dal più recente
+                raise RuntimeError("fornitore di pagamento non raggiungibile")
+            addebitati.append(abbonamento)
+
+        with patch.object(Transazione, "_charge_with_token", addebita), \
+                mute_logger("odoo.addons.base.models.ir_cron",
+                            "odoo.addons.my_erp_crm_subscription.models.abbonamento"):
+            self._run_cron_job("my_erp_crm_subscription.cron_rinnovo_abbonamenti")
+
+        self.assertEqual(addebitati, [primo], "l'abbonamento dopo quello caduto è stato addebitato")
+        bozza = secondo.ordine_in_corso_id.transaction_ids
+        self.assertEqual(bozza.mapped("state"), ["draft"], "la transazione caduta resta in bozza")
+        self.assertTrue(secondo.message_ids.filtered(lambda m: "non inviato" in (m.body or "")),
+                        "e sull'abbonamento resta scritto che cosa è successo")
+
+        # Al giro dopo si riprova la STESSA transazione: nessun secondo addebito preparato.
+        riprovate = []
+        with patch.object(Transazione, "_charge_with_token", lambda tx: riprovate.append(tx)), \
+                mute_logger("odoo.addons.base.models.ir_cron"):
+            self._run_cron_job("my_erp_crm_subscription.cron_rinnovo_abbonamenti")
+        self.assertIn(bozza, riprovate)
+        self.assertEqual(len(secondo.ordine_in_corso_id.transaction_ids), 1)
+
     def test_addebito_non_riuscito_tre_volte(self):
         ordine, _carta = self._primo_acquisto()
         abbonamento = ordine.abbonamento_attivato_ids

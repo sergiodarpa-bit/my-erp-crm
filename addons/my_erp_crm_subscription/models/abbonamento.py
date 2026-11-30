@@ -162,12 +162,27 @@ class MyErpCrmAbbonamento(models.Model):
                     tx = abbonamento._prepara_rinnovo()
             except (UserError, ValidationError) as errore:
                 abbonamento.message_post(body=self.env._("Rinnovo non eseguito: %s", errore.args[0]))
+            except Exception:
+                # Un abbonamento che non si riesce a preparare non ferma gli altri: l'elenco ha
+                # sempre lo stesso ordine, e il primo che cade lascerebbe ogni giorno senza
+                # rinnovo (e senza chiusura dei disdetti) tutti quelli dopo di lui.
+                _logger.exception("Abbonamento %s: rinnovo non preparato", abbonamento.name)
             if tx:
                 # La transazione deve essere nel database prima di chiamare Stripe: se dopo
                 # l'addebito qualcosa annullasse il lavoro, il rinnovo successivo addebiterebbe
                 # di nuovo senza sapere del primo.
                 IrCron._commit_progress()
-                tx._charge_with_token()
+                try:
+                    with self.env.cr.savepoint():
+                        tx._charge_with_token()
+                except Exception as errore:
+                    # Fornitore archiviato, rete, risposta inattesa: la transazione resta in
+                    # bozza e al prossimo giro si riprova identica (stesso riferimento, stessa
+                    # chiave di idempotenza: Stripe non addebita due volte). Gli altri
+                    # abbonamenti non aspettano questo.
+                    _logger.exception("Abbonamento %s: addebito del rinnovo non inviato", abbonamento.name)
+                    abbonamento.message_post(body=self.env._(
+                        "Addebito del rinnovo non inviato, si riprova al prossimo giro: %s", errore))
             if not IrCron._commit_progress(processed=1):
                 break
 
