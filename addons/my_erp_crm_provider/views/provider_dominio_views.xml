@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="provider_dominio_list" model="ir.ui.view">
+        <field name="name">provider.dominio.list</field>
+        <field name="model">provider.dominio</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="stato == 'attivo' and giorni_alla_scadenza &lt; 30 and not rinnovo_automatico"
+                  decoration-muted="stato == 'ignorato'">
+                <header>
+                    <button name="azione_sincronizza" type="object" string="Sincronizza da OVH"
+                            groups="my_erp_crm_provider.gruppo_provider_amministratore" display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="cliente_id"/>
+                <field name="registrar"/>
+                <field name="dns"/>
+                <field name="scadenza"/>
+                <field name="giorni_alla_scadenza" string="Giorni"/>
+                <field name="rinnovo_automatico"/>
+                <field name="deriva_dns" string="DNS diverso"/>
+                <field name="stato" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="provider_dominio_form" model="ir.ui.view">
+        <field name="name">provider.dominio.form</field>
+        <field name="model">provider.dominio</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="azione_applica_modello_posta" type="object"
+                            string="Prepara i record per la posta"
+                            groups="my_erp_crm_provider.gruppo_provider_amministratore"
+                            help="Crea i record attesi del modello posta. Non pubblica nulla sui DNS."/>
+                    <field name="stato" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="cliente_id"/>
+                            <field name="registrar"/>
+                            <field name="dns"/>
+                            <field name="server_dns"/>
+                        </group>
+                        <group>
+                            <field name="scadenza"/>
+                            <field name="giorni_alla_scadenza"/>
+                            <field name="rinnovo_automatico"/>
+                            <field name="ultima_sincronizzazione"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Record DNS">
+                            <field name="record_ids">
+                                <list editable="bottom"
+                                      decoration-success="stato == 'ok'"
+                                      decoration-danger="stato in ('diverso', 'mancante')"
+                                      decoration-warning="stato == 'in_piu'">
+                                    <field name="tipo"/>
+                                    <field name="nome"/>
+                                    <field name="valore_atteso"/>
+                                    <field name="valore_pubblicato"/>
+                                    <field name="ttl"/>
+                                    <field name="origine"/>
+                                    <field name="stato" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Caselle">
+                            <field name="casella_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="tipo"/>
+                                    <field name="quota_gb"/>
+                                    <field name="usato_gb"/>
+                                    <field name="stato"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Siti">
+                            <field name="sito_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="piattaforma"/>
+                                    <field name="fornitore_cloud"/>
+                                    <field name="stato"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="provider_dominio_search" model="ir.ui.view">
+        <field name="name">provider.dominio.search</field>
+        <field name="model">provider.dominio</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="cliente_id"/>
+                <filter name="attivi" string="Attivi" domain="[('stato', '=', 'attivo')]"/>
+                <filter name="senza_rinnovo" string="Senza rinnovo automatico"
+                        domain="[('rinnovo_automatico', '=', False), ('stato', '=', 'attivo')]"/>
+                <filter name="deriva" string="DNS diverso dall'atteso" domain="[('deriva_dns', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="azione_provider_dominio" model="ir.actions.act_window">
+        <field name="name">Domini</field>
+        <field name="res_model">provider.dominio</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_attivi': 1}</field>
+    </record>
+</odoo>

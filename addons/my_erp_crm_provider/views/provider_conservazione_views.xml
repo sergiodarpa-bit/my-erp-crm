@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="provider_conservazione_list" model="ir.ui.view">
+        <field name="name">provider.conservazione.list</field>
+        <field name="model">provider.conservazione</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="blocco_legale">
+                <field name="cliente_id"/>
+                <field name="name"/>
+                <field name="tipo_dato"/>
+                <field name="anni_conservazione"/>
+                <field name="giorni_prima_di_alleggerire"/>
+                <field name="soglia_allegato_mb"/>
+                <field name="giorni_prima_del_freddo"/>
+                <field name="blocco_legale"/>
+                <field name="attiva"/>
+            </list>
+        </field>
+    </record>
+    <record id="azione_provider_conservazione" model="ir.actions.act_window">
+        <field name="name">Conservazione e allegati</field>
+        <field name="res_model">provider.conservazione</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="provider_dns_modello_form" model="ir.ui.view">
+        <field name="name">provider.dns.modello.form</field>
+        <field name="model">provider.dns.modello</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <field name="riga_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="tipo"/>
+                            <field name="nome"/>
+                            <field name="valore"/>
+                            <field name="ttl"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="azione_provider_dns_modello" model="ir.actions.act_window">
+        <field name="name">Modelli DNS</field>
+        <field name="res_model">provider.dns.modello</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

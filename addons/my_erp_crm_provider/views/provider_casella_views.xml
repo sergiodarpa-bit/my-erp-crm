@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="provider_casella_list" model="ir.ui.view">
+        <field name="name">provider.casella.list</field>
+        <field name="model">provider.casella</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="percentuale_usata &gt;= 80">
+                <field name="indirizzo"/>
+                <field name="cliente_id"/>
+                <field name="tipo"/>
+                <field name="quota_gb"/>
+                <field name="usato_gb"/>
+                <field name="percentuale_usata" widget="progressbar"/>
+                <field name="ultimo_accesso"/>
+                <field name="stato" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="provider_casella_form" model="ir.ui.view">
+        <field name="name">provider.casella.form</field>
+        <field name="model">provider.casella</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="stato" widget="statusbar"/></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="indirizzo"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="dominio_id"/>
+                            <field name="tipo"/>
+                            <field name="alias_di" invisible="tipo != 'alias'"/>
+                            <field name="titolare_id"/>
+                        </group>
+                        <group>
+                            <field name="quota_gb"/>
+                            <field name="usato_gb"/>
+                            <field name="percentuale_usata" widget="progressbar"/>
+                            <field name="ultimo_accesso"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="azione_provider_casella" model="ir.actions.act_window">
+        <field name="name">Caselle di posta</field>
+        <field name="res_model">provider.casella</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

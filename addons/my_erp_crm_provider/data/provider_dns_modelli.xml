@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Modello di riferimento per la posta ospitata da noi. I nomi host del server
+         (mx.*, mta-sts.*) sono SEGNAPOSTO finché il server di posta non esiste:
+         l'operatore li corregge qui prima di applicare il modello a un dominio vero. -->
+    <record id="modello_dns_posta" model="provider.dns.modello">
+        <field name="name">Posta ospitata (MX, SPF, DMARC, MTA-STS, TLS-RPT, autoconfig)</field>
+    </record>
+    <record id="modello_dns_posta_mx" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">10</field>
+        <field name="tipo">MX</field>
+        <field name="nome">@</field>
+        <field name="valore">10 mx.server-posta.invalid.</field>
+        <field name="note">Sostituire con il nome del server di posta quando esiste.</field>
+    </record>
+    <record id="modello_dns_posta_spf" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">20</field>
+        <field name="tipo">TXT</field>
+        <field name="nome">@</field>
+        <field name="valore">v=spf1 mx -all</field>
+    </record>
+    <record id="modello_dns_posta_dmarc" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">30</field>
+        <field name="tipo">TXT</field>
+        <field name="nome">_dmarc</field>
+        <field name="valore">v=DMARC1; p=quarantine; rua=mailto:dmarc@{dominio}; adkim=s; aspf=s</field>
+    </record>
+    <record id="modello_dns_posta_mtasts" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">40</field>
+        <field name="tipo">TXT</field>
+        <field name="nome">_mta-sts</field>
+        <field name="valore">v=STSv1; id=1</field>
+        <field name="note">Richiede anche la politica su https://mta-sts.{dominio}/.well-known/mta-sts.txt</field>
+    </record>
+    <record id="modello_dns_posta_tlsrpt" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">50</field>
+        <field name="tipo">TXT</field>
+        <field name="nome">_smtp._tls</field>
+        <field name="valore">v=TLSRPTv1; rua=mailto:tlsrpt@{dominio}</field>
+    </record>
+    <record id="modello_dns_posta_autoconfig" model="provider.dns.modello.riga">
+        <field name="modello_id" ref="modello_dns_posta"/>
+        <field name="sequence">60</field>
+        <field name="tipo">CNAME</field>
+        <field name="nome">autoconfig</field>
+        <field name="valore">mx.server-posta.invalid.</field>
+        <field name="note">Configurazione automatica dei client di posta.</field>
+    </record>
+</odoo>
