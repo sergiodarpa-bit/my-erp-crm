@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tutte spente all'installazione: si accendono dopo aver messo le chiavi API
+         (sola lettura) nelle variabili d'ambiente del server. -->
+    <record id="cron_sincronizza_domini" model="ir.cron" forcecreate="True">
+        <field name="name">Provider M29: sincronizza domini da OVH (sola lettura)</field>
+        <field name="model_id" ref="model_provider_dominio"/>
+        <field name="state">code</field>
+        <field name="code">model._sincronizza_da_ovh()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="cron_avvisa_scadenze" model="ir.cron" forcecreate="True">
+        <field name="name">Provider M29: avvisi di scadenza dei domini</field>
+        <field name="model_id" ref="model_provider_dominio"/>
+        <field name="state">code</field>
+        <field name="code">model._avvisa_scadenze()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+    <record id="cron_controlla_dns" model="ir.cron" forcecreate="True">
+        <field name="name">Provider M29: controllo differenze DNS (sola lettura)</field>
+        <field name="model_id" ref="model_provider_dns_record"/>
+        <field name="state">code</field>
+        <field name="code">model._controlla_deriva()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

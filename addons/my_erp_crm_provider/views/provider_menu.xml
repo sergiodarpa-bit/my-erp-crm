@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_provider_radice" name="Provider" sequence="60"
+              web_icon="my_erp_crm_provider,static/description/icon.png"
+              groups="my_erp_crm_provider.gruppo_provider_utente"/>
+    <menuitem id="menu_provider_domini" name="Domini" parent="menu_provider_radice"
+              action="azione_provider_dominio" sequence="10"/>
+    <menuitem id="menu_provider_caselle" name="Caselle di posta" parent="menu_provider_radice"
+              action="azione_provider_casella" sequence="20"/>
+    <menuitem id="menu_provider_siti" name="Siti ospitati" parent="menu_provider_radice"
+              action="azione_provider_sito" sequence="30"/>
+    <menuitem id="menu_provider_clienti" name="Clienti" parent="menu_provider_radice"
+              action="azione_provider_cliente" sequence="40"/>
+    <menuitem id="menu_provider_registro" name="Registro operazioni" parent="menu_provider_radice"
+              action="azione_provider_operazione" sequence="50"/>
+    <menuitem id="menu_provider_configurazione" name="Configurazione" parent="menu_provider_radice"
+              sequence="90" groups="my_erp_crm_provider.gruppo_provider_amministratore"/>
+    <menuitem id="menu_provider_conservazione" name="Conservazione e allegati"
+              parent="menu_provider_configurazione" action="azione_provider_conservazione" sequence="10"/>
+    <menuitem id="menu_provider_modelli_dns" name="Modelli DNS"
+              parent="menu_provider_configurazione" action="azione_provider_dns_modello" sequence="20"/>
+</odoo>

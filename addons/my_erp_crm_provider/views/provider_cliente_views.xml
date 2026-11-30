@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="provider_cliente_list" model="ir.ui.view">
+        <field name="name">provider.cliente.list</field>
+        <field name="model">provider.cliente</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="stato" widget="badge"/>
+                <field name="dpa_firmato"/>
+                <field name="accesso_solo_vpn"/>
+                <field name="dominio_count" string="Domini"/>
+                <field name="casella_count" string="Caselle"/>
+            </list>
+        </field>
+    </record>
+    <record id="provider_cliente_form" model="ir.ui.view">
+        <field name="name">provider.cliente.form</field>
+        <field name="model">provider.cliente</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="stato" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="accesso_solo_vpn"/>
+                        </group>
+                        <group>
+                            <field name="dpa_firmato"/>
+                            <field name="dpa_data" invisible="not dpa_firmato"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Domini">
+                            <field name="dominio_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="scadenza"/>
+                                    <field name="rinnovo_automatico"/>
+                                    <field name="stato"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conservazione e allegati">
+                            <field name="conservazione_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="tipo_dato"/>
+                                    <field name="anni_conservazione"/>
+                                    <field name="giorni_prima_di_alleggerire"/>
+                                    <field name="soglia_allegato_mb"/>
+                                    <field name="blocco_legale"/>
+                                    <field name="attiva"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Registro">
+                            <field name="operazione_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="Quando"/>
+                                    <field name="name"/>
+                                    <field name="connettore"/>
+                                    <field name="esito" widget="badge"
+                                           decoration-success="esito == 'ok'" decoration-danger="esito == 'errore'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="azione_provider_cliente" model="ir.actions.act_window">
+        <field name="name">Clienti</field>
+        <field name="res_model">provider.cliente</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

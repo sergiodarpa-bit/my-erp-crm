@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="provider_sito_list" model="ir.ui.view">
+        <field name="name">provider.sito.list</field>
+        <field name="model">provider.sito</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="dominio_id"/>
+                <field name="cliente_id"/>
+                <field name="piattaforma"/>
+                <field name="fornitore_cloud"/>
+                <field name="certificato_scadenza"/>
+                <field name="backup_giornaliero"/>
+                <field name="stato" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="azione_provider_sito" model="ir.actions.act_window">
+        <field name="name">Siti ospitati</field>
+        <field name="res_model">provider.sito</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
